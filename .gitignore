@@ -1,0 +1,39 @@
+# Dependências e builds
+node_modules/
+.pnpm-store/
+.next/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+*.log
+
+# Segredos
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+
+# Dados, bancos e backups
+backups/
+uploads/
+data/
+postgres/
+*.dump
+*.db
+*.sqlite
+*.tar.gz
+*.zip
+
+# Sistema/editor
+.DS_Store
+Thumbs.db
+relatorio-*.csv
+
+# Gerado pelo script de demonstração
+demo-dados.json
+
+AGENTS.md
+CLAUDE.md

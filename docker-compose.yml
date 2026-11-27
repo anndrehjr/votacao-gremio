@@ -1,0 +1,50 @@
+services:
+  db:
+    image: mysql:8.4
+    container_name: votacao-db
+    restart: unless-stopped
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_0900_ai_ci"]
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-votacao}
+      MYSQL_USER: ${MYSQL_USER:-votacao_app}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      TZ: ${TZ:-America/Sao_Paulo}
+    volumes:
+      - votacao_mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "root", "-p${MYSQL_ROOT_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [votacao_interna]
+
+  app:
+    build: .
+    container_name: votacao-app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: ${DATABASE_URL}
+      SEGREDO_CODIGOS: ${SEGREDO_CODIGOS}
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      ORIGEM_PUBLICA: ${ORIGEM_PUBLICA:?defina ORIGEM_PUBLICA no .env}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      TZ: ${TZ:-America/Sao_Paulo}
+      NODE_ENV: production
+      HOSTNAME: 0.0.0.0
+    ports:
+      - "127.0.0.1:3006:3000"
+    networks: [votacao_interna]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    tmpfs: ["/tmp"]
+
+networks:
+  votacao_interna:
+    driver: bridge
+
+volumes:
+  votacao_mysql:
